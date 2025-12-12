@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>American Cinematheque Volunteer Shifts</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* filters */
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .filter-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        select, input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        input[type="text"] {
+            min-width: 200px;
+        }
+        
+        /* checkboxes */
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+        
+        .checkbox-item label {
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        /* waitlist toggle */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .toggle {
+            width: 40px;
+            height: 22px;
+            background: #ccc;
+            border-radius: 11px;
+            position: relative;
+            transition: background 0.2s;
+        }
+        
+        .toggle.active {
+            background: #4caf50;
+        }
+        
+        .toggle-knob {
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+        }
+        
+        .toggle.active .toggle-knob {
+            transform: translateX(18px);
+        }
+        
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .stat {
+            font-weight: 500;
+        }
+        
+        .stat-number {
+            font-weight: 700;
+            color: #222;
+        }
+        
+        /* Shift list */
+        .date-section {
+            margin-bottom: 30px;
+        }
+        
+        .date-header {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .shift-list {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            overflow: hidden;
+        }
+        
+        /* Film group */
+        .film-group {
+            border-bottom: 1px solid #eee;
+        }
+        
+        .film-group:last-child {
+            border-bottom: none;
+        }
+        
+        .film-header {
+            padding: 12px 16px;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .film-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: #222;
+        }
+        
+        .film-at {
+            color: #666;
+            font-size: 15px;
+        }
+        
+        .film-theater {
+            font-weight: 700;
+            font-size: 15px;
+        }
+        
+        /* Yellow for Aero Theatre */
+        .film-theater.Aero.Theatre {
+            color: #DBA400;
+        }
+        
+        /* Purple for Los Feliz 3 Theatre */
+        .film-theater.Los.Feliz.\33.Theatre {
+            color: #8A00C4;
+        }
+        
+        /* Orange for Egyptian Theatre */
+        .film-theater.Egyptian.Theatre {
+            color: #e65100;
+        }
+        
+        /* Theater colors for checkbox labels */
+        .checkbox-item label[for*="Aero"] {
+            color: #DBA400;
+            font-weight: 600;
+        }
+        
+        .checkbox-item label[for*="Los Feliz"] {
+            color: #8A00C4;
+            font-weight: 600;
+        }
+        
+        .checkbox-item label[for*="Egyptian"] {
+            color: #e65100;
+            font-weight: 600;
+        }
+        
+        .film-info {
+            color: #666;
+        }
+        
+        .film-badges {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        
+        .badge.format {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        /* individual shifts under film */
+        .shift-row {
+            padding: 8px 16px 8px 32px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.15s;
+            border-top: 1px solid #f5f5f5;
+        }
+        
+        .shift-row:first-child {
+            border-top: none;
+        }
+        
+        .shift-row:hover {
+            background: #f9f9f9;
+        }
+        
+        .shift-time {
+            font-weight: 500;
+            font-size: 14px;
+            min-width: 120px;
+            color: #444;
+        }
+        
+        .shift-type {
+            font-size: 14px;
+            font-weight: 600;
+            color: #222;
+        }
+        
+        .shift-type a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .shift-type a:hover {
+            text-decoration: underline;
+        }
+        
+        .shift-type a:visited {
+            color: #7b1fa2;
+        }
+        
+        .shift-status {
+            /* remove margin-left: auto to keep it left-justified */
+        }
+        
+        .shift-badges {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        
+        .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+        
+        .badge.full {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .badge.waitlist {
+            background: #e0e0e0;
+            color: #616161;
+        }
+        
+        .badge.qa {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .badge.intro {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #666;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .shift-item {
+                flex-wrap: wrap;
+            }
+            
+            .shift-film {
+                order: 1;
+                flex-basis: 100%;
+            }
+            
+            .shift-type {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        function App() {
+            const [shifts, setShifts] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState(null);
+            const [selectedTheaters, setSelectedTheaters] = useState(['Aero Theatre', 'Los Feliz 3 Theatre', 'Egyptian Theatre']);
+            const [selectedShiftTypes, setSelectedShiftTypes] = useState([]);
+            const [selectedDays, setSelectedDays] = useState([]);
+            const [selectedTimeRanges, setSelectedTimeRanges] = useState([]);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [hideFull, setHideFull] = useState(false);
+            const [hideWaitlist, setHideWaitlist] = useState(false);
+
+            // load shifts from json file on component mount
+            useEffect(() => {
+                fetch('scraped_shifts.json')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Could not load shifts data');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log(`Loaded ${data.length} shifts from scraped_shifts.json`);
+                        setShifts(data);
+                        setLoading(false);
+                    })
+                    .catch(err => {
+                        console.error('Error loading shifts:', err);
+                        setError(err.message);
+                        setLoading(false);
+                    });
+            }, []);
+
+            const theaters = useMemo(() => {
+                return [...new Set(shifts.map(s => s.theater))].sort();
+            }, [shifts]);
+
+            // Fixed shift types based on tags, in the specified order
+            const shiftTypes = [
+                { label: 'Captain', tag: 'shift_type_captain' },
+                { label: 'Usher', tag: 'shift_type_usher' },
+                { label: 'Tickets', tag: 'shift_type_tickets' },
+                { label: 'Photographer', tag: 'job_type_photographer' },
+                { label: 'Line Monitor', tag: 'job_type_linemonitor' },
+                { label: 'Outside Line', tag: 'job_type_outsideline' },
+                { label: 'Lobby Monitor', tag: 'shift_type_lobbymonitor' },
+                { label: 'Greeter', tag: 'shift_type_greeter' },
+                { label: 'Floater', tag: 'shift_type_floater' },
+                { label: 'Seat Guard', tag: 'shift_type_seatguard' }
+            ];
+
+            // Days of the week starting with Monday
+            const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+            // Helper to get shift type priority for sorting
+            const getShiftTypePriority = (shift) => {
+                // Check each tag in priority order
+                for (let i = 0; i < shiftTypes.length; i++) {
+                    if (shift[shiftTypes[i].tag]) {
+                        return i; // Return the priority index
+                    }
+                }
+                return 999; // Unknown types go last
+            };
+
+            // Helper to sort shifts within a film group
+            const sortShifts = (shifts) => {
+                return [...shifts].sort((a, b) => {
+                    // Priority 1: Waitlist shifts always last
+                    const aIsWaitlist = a.shift_type === 'Waitlist';
+                    const bIsWaitlist = b.shift_type === 'Waitlist';
+                    if (aIsWaitlist && !bIsWaitlist) return 1;
+                    if (!aIsWaitlist && bIsWaitlist) return -1;
+                    
+                    // Priority 2: Sort by shift type tag priority
+                    const aPriority = getShiftTypePriority(a);
+                    const bPriority = getShiftTypePriority(b);
+                    if (aPriority !== bPriority) return aPriority - bPriority;
+                    
+                    // Priority 3: Sort by start time
+                    const aTime = extractAndFormatTime(a.shift_start_time);
+                    const bTime = extractAndFormatTime(b.shift_start_time);
+                    const aTime24 = convertTo24Hour(aTime || '00:00 am');
+                    const bTime24 = convertTo24Hour(bTime || '00:00 am');
+                    if (aTime24 !== bTime24) return (aTime24 || '').localeCompare(bTime24 || '');
+                    
+                    // Priority 4: Sort by end time (later shifts later)
+                    if (a.shift_end_time && b.shift_end_time) {
+                        const aEndTime = extractAndFormatTime(a.shift_end_time);
+                        const bEndTime = extractAndFormatTime(b.shift_end_time);
+                        const aEnd24 = convertTo24Hour(aEndTime || '00:00 am');
+                        const bEnd24 = convertTo24Hour(bEndTime || '00:00 am');
+                        return (aEnd24 || '').localeCompare(bEnd24 || '');
+                    }
+                    
+                    return 0;
+                });
+            };
+
+            const timeRanges = [
+                { label: 'Morning (8:00 am - 12:45 pm)', start: '08:00', end: '12:45' },
+                { label: 'Afternoon (1:00 pm - 4:45 pm)', start: '13:00', end: '16:45' },
+                { label: 'Early Evening (5:00 pm - 6:45 pm)', start: '17:00', end: '18:45' },
+                { label: 'Late Evening (7:00 pm - 11:45 pm)', start: '19:00', end: '23:45' }
+            ];
+
+            // helper function to convert time string to 24-hour format for comparison
+            const convertTo24Hour = (timeStr) => {
+                const match = timeStr.match(/(\d+):(\d+)\s*(am|pm)/i);
+                if (!match) return null;
+                
+                let hours = parseInt(match[1]);
+                const minutes = match[2];
+                const period = match[3].toLowerCase();
+                
+                if (period === 'pm' && hours !== 12) hours += 12;
+                if (period === 'am' && hours === 12) hours = 0;
+                
+                return `${hours.toString().padStart(2, '0')}:${minutes}`;
+            };
+
+            const isTimeInRange = (shiftTime, rangeStart, rangeEnd) => {
+                const time24 = convertTo24Hour(shiftTime);
+                if (!time24) return false;
+                return time24 >= rangeStart && time24 <= rangeEnd;
+            };
+
+            // helper function to extract and format time from datetime string
+            const extractAndFormatTime = (datetimeStr) => {
+                if (!datetimeStr) return null;
+                
+                // Handle if it's already a formatted time string like "7:30 pm"
+                if (datetimeStr.includes('am') || datetimeStr.includes('pm')) {
+                    return datetimeStr;
+                }
+                
+                // Split into date and time parts
+                // Example: "2025-12-10 18:00:00-08:00" -> ["2025-12-10", "18:00:00-08:00"]
+                const parts = datetimeStr.split(' ');
+                if (parts.length < 2) return null;
+                
+                const timePart = parts[1];
+                
+                // Extract hours and minutes
+                // Example: "18:00:00-08:00" -> ["18", "00", "00-08:00"]
+                const timeComponents = timePart.split(':');
+                if (timeComponents.length < 2) return null;
+                
+                const hours = timeComponents[0];
+                const minutes = timeComponents[1];
+                
+                // Validate we have numbers
+                const hourNum = parseInt(hours);
+                if (isNaN(hourNum)) return null;
+                
+                // Convert to 12-hour format
+                let hour = hourNum;
+                const ampm = hour >= 12 ? 'pm' : 'am';
+                
+                // Convert 24-hour to 12-hour
+                if (hour === 0) hour = 12;      // Midnight
+                else if (hour > 12) hour -= 12; // Afternoon/evening
+                
+                return `${hour}:${minutes} ${ampm}`;
+            };
+
+            // helper function to extract date from datetime string
+            const extractDate = (datetimeStr) => {
+                if (!datetimeStr) return null;
+                // "2025-12-10 18:00:00-08:00" -> "2025-12-10"
+                return datetimeStr.split(' ')[0];
+            };
+
+            // Base filtered shifts (without hideFull) - used for stats
+            const baseFilteredShifts = useMemo(() => {
+                // get today's date at midnight for comparison
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                return shifts.filter(shift => {
+                    // Filter out past dates
+                    const shiftDateStr = extractDate(shift.shift_start_time);
+                    const shiftDate = new Date(shiftDateStr + 'T00:00:00');
+                    if (shiftDate < today) return false;
+                    
+                    if (!selectedTheaters.includes(shift.theater)) return false;
+                    
+                    // Shift type filtering based on tags
+                    if (selectedShiftTypes.length > 0) {
+                        // Check if shift has at least one of the selected tags
+                        const hasSelectedTag = selectedShiftTypes.some(tag => shift[tag] === true);
+                        if (!hasSelectedTag) return false;
+                    }
+                    
+                    // Day of week filtering
+                    if (selectedDays.length > 0) {
+                        const shiftDateStr = extractDate(shift.shift_start_time);
+                        const shiftDate = new Date(shiftDateStr + 'T00:00:00');
+                        const dayName = shiftDate.toLocaleDateString('en-US', { weekday: 'long' });
+                        if (!selectedDays.includes(dayName)) return false;
+                    }
+                    
+                    // Time range filtering
+                    if (selectedTimeRanges.length > 0) {
+                        const formattedTime = extractAndFormatTime(shift.shift_start_time);
+                        const matchesAnyRange = selectedTimeRanges.some(range => 
+                            isTimeInRange(formattedTime, range.start, range.end)
+                        );
+                        if (!matchesAnyRange) return false;
+                    }
+                    
+                    if (searchTerm) {
+                        const search = searchTerm.toLowerCase();
+                        return (
+                            shift.film_title?.toLowerCase().includes(search) ||
+                            shift.shift_type?.toLowerCase().includes(search)
+                        );
+                    }
+                    
+                    return true;
+                });
+            }, [shifts, selectedTheaters, selectedShiftTypes, selectedDays, selectedTimeRanges, searchTerm]);
+
+            // Final filtered shifts (with hideFull and hideWaitlist applied) - used for display
+            const filteredShifts = useMemo(() => {
+                let result = baseFilteredShifts;
+                
+                if (hideFull) {
+                    result = result.filter(shift => !shift.shift_full);
+                }
+                
+                if (hideWaitlist) {
+                    result = result.filter(shift => shift.shift_type !== 'Waitlist');
+                }
+                
+                return result;
+            }, [baseFilteredShifts, hideFull, hideWaitlist]);
+
+            const shiftsByDate = useMemo(() => {
+                const grouped = {};
+                filteredShifts.forEach(shift => {
+                    const dateStr = extractDate(shift.shift_start_time);
+                    if (!grouped[dateStr]) {
+                        grouped[dateStr] = {};
+                    }
+                    
+                    // Create a unique key for each film showing (film + theater combination)
+                    const filmKey = `${shift.film_title}|${shift.theater}`;
+                    
+                    if (!grouped[dateStr][filmKey]) {
+                        grouped[dateStr][filmKey] = {
+                            film_title: shift.film_title,
+                            theater: shift.theater,
+                            film_start_time: shift.film_start_time,
+                            film_length: shift.film_runtime,
+                            film_format: shift.film_format,
+                            has_qa: shift.film_qa,
+                            has_intro: shift.film_intro,
+                            shifts: []
+                        };
+                    }
+                    
+                    grouped[dateStr][filmKey].shifts.push({
+                        shift_start_time: shift.shift_start_time,
+                        shift_end_time: shift.shift_end_time,
+                        shift_type: shift.shift_type,
+                        shift_full: shift.shift_full,
+                        shift_signup_url: shift.shift_signup_url,
+                        // Include shift type tags for sorting
+                        shift_type_captain: shift.shift_type_captain,
+                        shift_type_usher: shift.shift_type_usher,
+                        shift_type_tickets: shift.shift_type_tickets,
+                        job_type_photographer: shift.job_type_photographer,
+                        job_type_linemonitor: shift.job_type_linemonitor,
+                        job_type_outsideline: shift.job_type_outsideline,
+                        shift_type_lobbymonitor: shift.shift_type_lobbymonitor,
+                        shift_type_greeter: shift.shift_type_greeter,
+                        shift_type_floater: shift.shift_type_floater,
+                        shift_type_seatguard: shift.shift_type_seatguard
+                    });
+                });
+                return grouped;
+            }, [filteredShifts]);
+
+            const stats = useMemo(() => {
+                // Exclude Waitlist shifts from all counts
+                const nonWaitlistShifts = baseFilteredShifts.filter(s => s.shift_type !== 'Waitlist');
+                return {
+                    total: nonWaitlistShifts.length,
+                    available: nonWaitlistShifts.filter(s => !s.shift_full).length,
+                    full: nonWaitlistShifts.filter(s => s.shift_full).length
+                };
+            }, [baseFilteredShifts]);
+
+            const toggleTheater = (theater) => {
+                setSelectedTheaters(prev => 
+                    prev.includes(theater) 
+                        ? prev.filter(t => t !== theater)
+                        : [...prev, theater]
+                );
+            };
+
+            const toggleShiftType = (tag) => {
+                setSelectedShiftTypes(prev => 
+                    prev.includes(tag) 
+                        ? prev.filter(t => t !== tag)
+                        : [...prev, tag]
+                );
+            };
+
+            const toggleDay = (day) => {
+                setSelectedDays(prev => 
+                    prev.includes(day) 
+                        ? prev.filter(d => d !== day)
+                        : [...prev, day]
+                );
+            };
+
+            const toggleTimeRange = (range) => {
+                setSelectedTimeRanges(prev => {
+                    const exists = prev.find(r => r.label === range.label);
+                    return exists
+                        ? prev.filter(r => r.label !== range.label)
+                        : [...prev, range];
+                });
+            };
+
+            return (
+                <div className="container">
+                    <header>
+                        <h1>American Cinematheque Volunteer Shifts</h1>
+                    </header>
+
+                    <div className="filters">
+                        <div className="filter-row">
+                            <label>Theaters:</label>
+                            <div className="checkbox-group">
+                                {theaters.map(theater => (
+                                    <div key={theater} className="checkbox-item">
+                                        <input
+                                            type="checkbox"
+                                            id={`theater-${theater}`}
+                                            checked={selectedTheaters.includes(theater)}
+                                            onChange={() => toggleTheater(theater)}
+                                        />
+                                        <label htmlFor={`theater-${theater}`}>{theater}</label>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="filter-row">
+                            <label>Shift Types:</label>
+                            <div className="checkbox-group">
+                                {shiftTypes.map(type => (
+                                    <div key={type.tag} className="checkbox-item">
+                                        <input
+                                            type="checkbox"
+                                            id={`type-${type.tag}`}
+                                            checked={selectedShiftTypes.includes(type.tag)}
+                                            onChange={() => toggleShiftType(type.tag)}
+                                        />
+                                        <label htmlFor={`type-${type.tag}`}>{type.label}</label>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="filter-row">
+                            <label>Day of Week:</label>
+                            <div className="checkbox-group">
+                                {daysOfWeek.map(day => (
+                                    <div key={day} className="checkbox-item">
+                                        <input
+                                            type="checkbox"
+                                            id={`day-${day}`}
+                                            checked={selectedDays.includes(day)}
+                                            onChange={() => toggleDay(day)}
+                                        />
+                                        <label htmlFor={`day-${day}`}>{day}</label>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="filter-row">
+                            <label>Shift Start Time:</label>
+                            <div className="checkbox-group">
+                                {timeRanges.map(range => (
+                                    <div key={range.label} className="checkbox-item">
+                                        <input
+                                            type="checkbox"
+                                            id={`time-${range.label}`}
+                                            checked={selectedTimeRanges.some(r => r.label === range.label)}
+                                            onChange={() => toggleTimeRange(range)}
+                                        />
+                                        <label htmlFor={`time-${range.label}`}>{range.label}</label>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="filter-row">
+                            <div className="filter-group">
+                                <label>Search:</label>
+                                <input
+                                    type="text"
+                                    placeholder="Film title..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+
+                            <div 
+                                className="toggle-container"
+                                onClick={() => setHideFull(!hideFull)}
+                            >
+                                <div className={`toggle ${hideFull ? 'active' : ''}`}>
+                                    <div className="toggle-knob"></div>
+                                </div>
+                                <label>Hide Full Shifts</label>
+                            </div>
+
+                            <div 
+                                className="toggle-container"
+                                onClick={() => setHideWaitlist(!hideWaitlist)}
+                            >
+                                <div className={`toggle ${hideWaitlist ? 'active' : ''}`}>
+                                    <div className="toggle-knob"></div>
+                                </div>
+                                <label>Hide Waitlist Shifts</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="stats">
+                        <span className="stat">
+                            Total: <span className="stat-number">{stats.total}</span>
+                        </span>
+                        <span className="stat">
+                            Available: <span className="stat-number">{stats.available}</span>
+                        </span>
+                        <span className="stat">
+                            Full: <span className="stat-number">{stats.full}</span>
+                        </span>
+                    </div>
+
+                    {loading ? (
+                        <div className="empty-state">
+                            <h3>Loading shifts...</h3>
+                            <p>Please wait</p>
+                        </div>
+                    ) : error ? (
+                        <div className="empty-state">
+                            <h3>Error loading shifts</h3>
+                            <p>{error}</p>
+                            <p style={{marginTop: '10px', fontSize: '14px'}}>
+                                Make sure scraped_shifts.json exists and the server is running.
+                            </p>
+                        </div>
+                    ) : filteredShifts.length === 0 ? (
+                        <div className="empty-state">
+                            <h3>No shifts found</h3>
+                            <p>Try adjusting your filters</p>
+                        </div>
+                    ) : (
+                        Object.entries(shiftsByDate)
+                            .sort(([dateA], [dateB]) => new Date(dateA) - new Date(dateB))
+                            .map(([date, filmGroups]) => (
+                            <div key={date} className="date-section">
+                                <div className="date-header">
+                                    {new Date(date + 'T00:00:00').toLocaleDateString('en-US', { 
+                                        weekday: 'long', 
+                                        month: 'long', 
+                                        day: 'numeric' 
+                                    })}
+                                </div>
+                                <div className="shift-list">
+                                    {Object.values(filmGroups)
+                                        .sort((a, b) => {
+                                            // Sort by film start time
+                                            const timeA = convertTo24Hour(a.film_start_time || '00:00 am');
+                                            const timeB = convertTo24Hour(b.film_start_time || '00:00 am');
+                                            return (timeA || '').localeCompare(timeB || '');
+                                        })
+                                        .map((filmGroup, idx) => (
+                                        <div key={idx} className="film-group">
+                                            <div className="film-header">
+                                                <span className="film-title">{filmGroup.film_title}</span>
+                                                <span className="film-at">at</span>
+                                                <span className={`film-theater ${filmGroup.theater}`}>{filmGroup.theater}</span>
+                                                {filmGroup.film_start_time && (
+                                                    <span className="film-info">({filmGroup.film_start_time})</span>
+                                                )}
+                                                {filmGroup.film_length && (
+                                                    <span className="film-info">{filmGroup.film_length}</span>
+                                                )}
+                                                {filmGroup.film_format && (
+                                                    <span className="badge format">{filmGroup.film_format}</span>
+                                                )}
+                                                {filmGroup.has_qa && <span className="badge qa">Q&A</span>}
+                                                {filmGroup.has_intro && <span className="badge intro">Intro</span>}
+                                            </div>
+                                            {sortShifts(filmGroup.shifts).map((shift, shiftIdx) => (
+                                                <div key={shiftIdx} className="shift-row">
+                                                    <div className="shift-time">
+                                                        {extractAndFormatTime(shift.shift_start_time)}
+                                                        {shift.shift_end_time && ` - ${extractAndFormatTime(shift.shift_end_time)}`}
+                                                    </div>
+                                                    <div className="shift-type">
+                                                        {!shift.shift_full && shift.shift_signup_url ? (
+                                                            <a href={shift.shift_signup_url} target="_blank" rel="noopener noreferrer">
+                                                                {shift.shift_type}
+                                                            </a>
+                                                        ) : (
+                                                            shift.shift_type
+                                                        )}
+                                                    </div>
+                                                    {shift.shift_full && (
+                                                        <div className="shift-status">
+                                                            <span className="badge full">Full</span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
